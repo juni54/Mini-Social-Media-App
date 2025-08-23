@@ -35,8 +35,8 @@ name: {
   enum: ["user", "admin"],
   default: "user",
 },
-friends: [{ type: mongoose.Schema.Types.ObjectId, ref: "Mern1" }], 
-  friendRequests: [{ type: mongoose.Schema.Types.ObjectId, ref: "Mern1" }],
+friends: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }], 
+  friendRequests: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
 
 
   createdAt: {
@@ -51,5 +51,5 @@ friends: [{ type: mongoose.Schema.Types.ObjectId, ref: "Mern1" }],
   }
 });
 
-const User = mongoose.model("Mern1", userSchema);
+const User = mongoose.model("User", userSchema);
 export default User;

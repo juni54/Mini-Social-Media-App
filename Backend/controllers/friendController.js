@@ -1,5 +1,5 @@
 // backend/controllers/friendController.js
-import Mern1 from "../models/userSchema.js";
+import User from "../models/userSchema.js";
 
 export const sendFriendRequest = async (req, res) => {
   try {
@@ -7,8 +7,8 @@ export const sendFriendRequest = async (req, res) => {
     const targetId = req.params.id;
     if (senderId === targetId) return res.status(400).json({ message: "Cannot send request to yourself" });
 
-    const target = await Mern1.findById(targetId);
-    const sender = await Mern1.findById(senderId);
+    const target = await User.findById(targetId);
+    const sender = await User.findById(senderId);
 
     if (!target || !sender) return res.status(404).json({ message: "User not found" });
 
@@ -36,8 +36,8 @@ export const acceptFriendRequest = async (req, res) => {
     const currentId = req.user.id; // the one who received request
     const senderId = req.params.id; // the requester
 
-    const current = await Mern1.findById(currentId);
-    const sender = await Mern1.findById(senderId);
+    const current = await User.findById(currentId);
+    const sender = await User.findById(senderId);
     if (!current || !sender) return res.status(404).json({ message: "User not found" });
 
     // check request exists
@@ -65,7 +65,7 @@ export const rejectFriendRequest = async (req, res) => {
     const currentId = req.user.id;
     const senderId = req.params.id;
 
-    const current = await Mern1.findById(currentId);
+    const current = await User.findById(currentId);
     if (!current) return res.status(404).json({ message: "User not found" });
 
     current.friendRequests = current.friendRequests.filter(id => id.toString() !== senderId);
@@ -83,8 +83,8 @@ export const removeFriend = async (req, res) => {
     const otherId = req.params.id;
     if (currentId === otherId) return res.status(400).json({ message: "Invalid" });
 
-    const current = await Mern1.findById(currentId);
-    const other = await Mern1.findById(otherId);
+    const current = await User.findById(currentId);
+    const other = await User.findById(otherId);
     if (!current || !other) return res.status(404).json({ message: "User not found" });
 
     current.friends = current.friends.filter(id => id.toString() !== otherId);
@@ -101,7 +101,7 @@ export const removeFriend = async (req, res) => {
 
 export const getFriends = async (req, res) => {
   try {
-    const user = await Mern1.findById(req.user.id).populate("friends", "name email profileImage");
+    const user = await User.findById(req.user.id).populate("friends", "name email profileImage");
     res.json({ friends: user.friends });
   } catch (err) {
     res.status(500).json({ message: "Server error", error: err.message });
@@ -110,7 +110,7 @@ export const getFriends = async (req, res) => {
 
 export const getFriendRequests = async (req, res) => {
   try {
-    const user = await Mern1.findById(req.user.id).populate("friendRequests", "name email profileImage");
+    const user = await User.findById(req.user.id).populate("friendRequests", "name email profileImage");
     res.json({ requests: user.friendRequests });
   } catch (err) {
     res.status(500).json({ message: "Server error", error: err.message });
@@ -120,7 +120,7 @@ export const getFriendRequests = async (req, res) => {
 // New function: getPeopleYouMayKnow
 export const getPeopleYouMayKnow = async (req, res) => {
   try {
-    const currentUser = await Mern1.findById(req.user.id);
+    const currentUser = await User.findById(req.user.id);
 
     if (!currentUser) return res.status(404).json({ message: "User not found" });
 
@@ -132,7 +132,7 @@ export const getPeopleYouMayKnow = async (req, res) => {
     ];
 
     // Find users not in exclude list
-    const suggestions = await Mern1.find({
+    const suggestions = await User.find({
       _id: { $nin: excludeIds }
     }).select("_id name email profileImage").limit(10); // limit suggestions to 10
 

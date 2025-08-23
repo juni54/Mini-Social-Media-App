@@ -1,5 +1,3 @@
-
-
 // 3rd party modules
 import express from "express";
 import dotenv from "dotenv";
@@ -8,34 +6,20 @@ import cors from "cors";
 import { Server } from "socket.io";
 import http from "http";
 
-
 import connectDB from "./db/connect.js";
 
 // config
 dotenv.config();
 
-
 // routers & utils
-
-import  todoRoutes from "./routes/todoRoutes.js";
-import  userRoutes from "./routes/userRoutes.js";
-import  emailRoutes from "./routes/emailRoutes.js";
-import  postRoutes from "./routes/postRoutes.js"; 
-import  friendRoutes from "./routes/friendRoutes.js";
-import  feedRoutes from "./routes/feedRoutes.js"; 
-import  chatRoutes from "./routes/ChatRoutes.js";
-
-
-
- 
-
-
-
-
+import userRoutes from "./routes/userRoutes.js";
+import emailRoutes from "./routes/emailRoutes.js";
+import postRoutes from "./routes/postRoutes.js"; 
+import friendRoutes from "./routes/friendRoutes.js";
+import feedRoutes from "./routes/feedRoutes.js"; 
+import chatRoutes from "./routes/ChatRoutes.js";
 
 const app = express();
-
-
 
 //built-in middlewares
 const allowedOrigin = process.env.FRONTEND_URL || "http://localhost:5173";
@@ -47,21 +31,13 @@ app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true })); //ye dono lines body parser hain
 
-
-
-
-
 // routes
-
-
-app.use("/api/todos", todoRoutes);
 app.use("/api/send", emailRoutes)
 app.use("/api/user", postRoutes)
 app.use("/api/friends", friendRoutes);
-app.use("/api/page", feedRoutes);
+app.use("/api/page", feedRoutes); 
 app.use("/api/chat", chatRoutes);
 app.use("/api", userRoutes);
-
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -72,35 +48,61 @@ const io = new Server(server, {
   },
 });
 
-// Chat feature
+// 🔹 Make io accessible in controllers
+app.set("io", io);
+
+// 🔹 Track online users
+const onlineUsers = {}; // { userId: socket.id }
+
 io.on("connection", (socket) => {
   console.log("⚡ New client connected:", socket.id);
+
+  // 🔹 User registers their ID on connect
+  socket.on("register", (userId) => {
+    onlineUsers[userId] = socket.id;
+    console.log(`User ${userId} registered with socket ${socket.id}`);
+  });
 
   socket.on("joinRoom", (roomId) => {
     socket.join(roomId);
     console.log(`${socket.id} joined room ${roomId}`);
   });
 
-  socket.on("sendMessage", ({ roomId, message, sender }) => {
-    // Broadcast to everyone in the room except sender
-    socket.to(roomId).emit("receiveMessage", { message, sender });
+  socket.on("sendMessage", ({ roomId, content, sender }) => {
+    // 🔹 Emit to everyone in the room including sender
+    io.to(roomId).emit("receiveMessage", { 
+      content, 
+      sender, 
+      roomId
+    });
+  });
+
+  // 🔥 New event: notify specific users when a new chat/group is created
+  socket.on("newChat", ({ participants, chat }) => {
+    participants.forEach((userId) => {
+      const receiverSocket = onlineUsers[userId];
+      if (receiverSocket) {
+        io.to(receiverSocket).emit("newChat", chat);
+      }
+    });
   });
 
   socket.on("disconnect", () => {
     console.log("❌ Client disconnected:", socket.id);
+    // 🔹 Remove user from onlineUsers
+    for (const [userId, sId] of Object.entries(onlineUsers)) {
+      if (sId === socket.id) {
+        delete onlineUsers[userId];
+        console.log(`User ${userId} removed from online users`);
+        break;
+      }
+    }
   });
 });
 
-
-
-
-
-
 //const PORT = process.env.PORT || 3007;
-
 connectDB().then(() => {
   server.listen(process.env.PORT, () => {
     console.log(`🚀 Server running on http://localhost`);
   });
 });
-

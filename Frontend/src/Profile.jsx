@@ -23,6 +23,7 @@ import {
   FaComments,
   FaSignOutAlt,
   FaSearch,
+  FaUsersCog,
 } from "react-icons/fa";
 
 export default function Profile() {
@@ -181,6 +182,11 @@ export default function Profile() {
     navigate("/chatpage");
   };
 
+  // 👇 New function for group chat navigation
+  const handleGroupChatClick = () => {
+    navigate("/groupchat");
+  };
+
   if (authLoading) return <Spinner />;
   if (!user)
     return <p className="text-center mt-8">Please login to view your profile.</p>;
@@ -229,6 +235,14 @@ export default function Profile() {
           className="flex items-center space-x-2 px-4 py-2 rounded hover:bg-blue-100"
         >
           <FaComments /> <span>Chats</span>
+        </button>
+
+        {/* 👇 New Group Chat Button */}
+        <button
+          onClick={handleGroupChatClick}
+          className="flex items-center space-x-2 px-4 py-2 rounded hover:bg-blue-100"
+        >
+          <FaUsersCog /> <span>Group Chats</span>
         </button>
 
         <button

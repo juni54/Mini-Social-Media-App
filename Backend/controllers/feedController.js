@@ -1,12 +1,12 @@
 // backend/controllers/feedController.js
 import Post from "../models/postSchema.js";
-import Mern1 from "../models/userSchema.js";
+import User from "../models/userSchema.js";
 
 export const getFeed = async (req, res) => {
   try {
     const userId = req.user.id;
     // get user's friends ids
-    const user = await Mern1.findById(userId).select("friends");
+    const user = await User.findById(userId).select("friends");
     const ids = [userId, ...(user.friends || [])]; // include own posts + friends
     // fetch posts by these authors, newest first
     const posts = await Post.find({ author: { $in: ids } })

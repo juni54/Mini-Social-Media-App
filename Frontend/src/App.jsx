@@ -10,7 +10,7 @@ import Home from "./Home";
 import FeedPage from "./FeedPage";
 import FriendsPage from "./FriendsPage";
 import ChatPage from "./ChatPage";  
-
+import GroupChat from "./GroupChat";
 export default function App() {
   return (
     <>
@@ -24,6 +24,8 @@ export default function App() {
         <Route path="/feedpage" element={<FeedPage />} /> 
         <Route path="/friendspage" element={<FriendsPage />} /> 
         <Route path="/chatpage" element={<ChatPage />} /> 
+        <Route path="/groupchat" element={<GroupChat />} /> 
+
          
       </Routes>
     </Router>
