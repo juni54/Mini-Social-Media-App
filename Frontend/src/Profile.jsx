@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import useAuth from "./hooks/useAuth";
+import useChat from "./hooks/useChat";
 import { getUserFeed, createPost, logoutUser } from "./api/axiosConfig";
 import {
   getFriends,
@@ -12,6 +13,7 @@ import Spinner from "./components/Spinner";
 
 import FriendList from "./components/FriendList";
 import FriendRequests from "./components/FriendRequests";
+import Notifications from "./components/Notifications"; // 🔹 Added
 
 import {
   FaThumbsUp,
@@ -29,6 +31,7 @@ import {
 export default function Profile() {
   const navigate = useNavigate();
   const { user, authLoading, logout } = useAuth();
+  const { notifications } = useChat(user?._id);
 
   const [activeTab, setActiveTab] = useState("feed");
   const [posts, setPosts] = useState([]);
@@ -62,6 +65,11 @@ export default function Profile() {
   useEffect(() => {
     filterResults();
   }, [searchQuery, posts, friends, peopleYouMayKnow]);
+
+  // 🔹 Notifications log for frontend debugging
+  // useEffect(() => {
+  //   console.table("🔔 Notifications updated from Profile.jsx:", notifications);
+  // }, [notifications]);
 
   const filterResults = () => {
     setFilteredPosts(
@@ -182,7 +190,6 @@ export default function Profile() {
     navigate("/chatpage");
   };
 
-  // 👇 New function for group chat navigation
   const handleGroupChatClick = () => {
     navigate("/groupchat");
   };
@@ -199,7 +206,6 @@ export default function Profile() {
 
   return (
     <div className="flex min-h-screen bg-gray-100">
-      {/* Sidebar */}
       <aside className="w-64 bg-white shadow-md p-6 flex flex-col space-y-4">
         <a href="/profile" className="text-2xl font-bold text-blue-600 mb-6">
           Junaid App
@@ -237,7 +243,6 @@ export default function Profile() {
           <FaComments /> <span>Chats</span>
         </button>
 
-        {/* 👇 New Group Chat Button */}
         <button
           onClick={handleGroupChatClick}
           className="flex items-center space-x-2 px-4 py-2 rounded hover:bg-blue-100"
@@ -253,11 +258,9 @@ export default function Profile() {
         </button>
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 p-6">
-        {/* Search Bar */}
-        <div className="mb-6">
-          <div className="relative">
+        <div className="mb-6 flex justify-between items-center">
+          <div className="relative w-full max-w-lg">
             <FaSearch
               className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"
               size={20}
@@ -270,9 +273,27 @@ export default function Profile() {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
+
+          <div className="ml-4 flex space-x-4 bg-white p-2 rounded shadow items-center">
+            <button className="p-2 hover:bg-gray-100 rounded">
+             🔔
+            </button>
+                      
+             <Notifications notifications={notifications} />
+
+            <button
+              onClick={() => setActiveTab("friends")}
+              className="p-2 hover:bg-gray-100 rounded"
+            >
+              <FaUsers size={20} />
+            </button>
+            
+            <button onClick={() => alert("Settings clicked")} className="p-2 hover:bg-gray-100 rounded">
+              <FaCog size={20} />
+            </button>
+          </div>
         </div>
 
-        {/* User Info */}
         <section className="bg-white rounded-md shadow p-6 mb-6 flex items-center space-x-6">
           <img
             src={user.profileImage}
@@ -286,7 +307,6 @@ export default function Profile() {
           </div>
         </section>
 
-        {/* Feed Tab */}
         {activeTab === "feed" && (
           <section>
             <form
@@ -354,10 +374,8 @@ export default function Profile() {
           </section>
         )}
 
-        {/* Friends Tab */}
         {activeTab === "friends" && (
           <section>
-            {/* Friend Requests */}
             <div className="mb-6 bg-white p-4 rounded shadow">
               <h2 className="text-lg font-semibold mb-4">Friend Requests</h2>
               {friendRequests.length === 0 ? (
@@ -367,7 +385,6 @@ export default function Profile() {
               )}
             </div>
 
-            {/* My Friends */}
             <div className="mb-6 bg-white p-4 rounded shadow">
               <h2 className="text-lg font-semibold mb-4">My Friends</h2>
               {loadingFriends ? (
@@ -379,7 +396,6 @@ export default function Profile() {
               )}
             </div>
 
-            {/* People You May Know */}
             <div className="bg-white p-4 rounded shadow">
               <h2 className="text-lg font-semibold mb-4">
                 People You May Know

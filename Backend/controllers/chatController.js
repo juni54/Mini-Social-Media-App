@@ -85,22 +85,14 @@ export const sendMessage = async (req, res) => {
 
   // emit message to all participants
   chat.participants.forEach((p) => {
-    if (p._id.toString() !== req.user.id) {
-      // 🔹 send new chat event
-      io.to(p._id.toString()).emit("newChat", chat);
-    }
-    // 🔹 send message separately so frontend gets it in real-time
-    io.to(p._id.toString()).emit("receiveMessage", {
-      ...newMsg,
-      roomId: chat._id,
-    });
-  });
+  if (p._id.toString() !== req.user.id) {
+    io.to(p._id.toString()).emit("newChat", chat);
+    io.to(p._id.toString()).emit("receiveMessage", { ...newMsg, roomId: chat._id });
+  }
+});
 
-  // 🔹 sender ko bhi real-time message mile
-  io.to(req.user.id).emit("receiveMessage", {
-    ...newMsg,
-    roomId: chat._id,
-  });
+// sender ko ek hi bar emit
+io.to(req.user.id).emit("receiveMessage", { ...newMsg, roomId: chat._id });
 
   res.json(chat);
 };

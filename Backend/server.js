@@ -18,6 +18,7 @@ import postRoutes from "./routes/postRoutes.js";
 import friendRoutes from "./routes/friendRoutes.js";
 import feedRoutes from "./routes/feedRoutes.js"; 
 import chatRoutes from "./routes/ChatRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";      
 
 const app = express();
 
@@ -30,6 +31,11 @@ app.use(cors({
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true })); //ye dono lines body parser hain
+// Middleware to attach io to req
+app.use((req, res, next) => {
+  req.io = io;
+  next();
+});
 
 // routes
 app.use("/api/send", emailRoutes)
@@ -37,6 +43,7 @@ app.use("/api/user", postRoutes)
 app.use("/api/friends", friendRoutes);
 app.use("/api/page", feedRoutes); 
 app.use("/api/chat", chatRoutes);
+app.use("/api/notifications", notificationRoutes);
 app.use("/api", userRoutes);
 
 const server = http.createServer(app);
@@ -57,24 +64,22 @@ const onlineUsers = {}; // { userId: socket.id }
 io.on("connection", (socket) => {
   console.log("⚡ New client connected:", socket.id);
 
-  // 🔹 User registers their ID on connect
-  socket.on("register", (userId) => {
-    onlineUsers[userId] = socket.id;
-    console.log(`User ${userId} registered with socket ${socket.id}`);
-  });
+            //User Registerrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+ socket.on("register", (userId) => {
+  onlineUsers[userId] = socket.id;
 
-  socket.on("joinRoom", (roomId) => {
-    socket.join(roomId);
-    console.log(`${socket.id} joined room ${roomId}`);
-  });
+  socket.join(userId);
+
+  console.log(`User ${userId} registered with socket ${socket.id}`);
+});
+            //User Join roommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+socket.on("joinRoom", (roomId) => {
+  socket.join(roomId);
+  console.log(`${socket.id} joined room ${roomId}`);
+});
 
   socket.on("sendMessage", ({ roomId, content, sender }) => {
-    // 🔹 Emit to everyone in the room including sender
-    io.to(roomId).emit("receiveMessage", { 
-      content, 
-      sender, 
-      roomId
-    });
+    //handled in chatController.js
   });
 
   // 🔥 New event: notify specific users when a new chat/group is created
